@@ -3,7 +3,8 @@
 Updated: 2026-11-27 · Branch: main · Last gate: standard @ 25554f2 - PASS with notes (etap 09); poprawki po gate w 8630554
 
 ## Stage
-Etap 10 (dokumentacja: README do odtworzenia wyników i uruchomienia pokazu, robimy na PC) - jeszcze nie rozpoczęty.
+Etap 10 (dokumentacja: README do odtworzenia wyników i uruchomienia pokazu, robimy na PC) - w toku.
+Etap 10 od: 0cc2810
 
 Etap 09 (Streamlit, M5 17.01.2027) zamknięty 27.11. M1 oddany, M2 i M3 domknięte, M4 (21.12) ma modele finalne, E5 i zestawienie wyników; eksperymenty E1–E7 policzone.
 
