@@ -3,7 +3,8 @@
 Updated: 2026-11-27 · Branch: main · Last gate: standard @ 25554f2 - PASS with notes (etap 09); etap 10 to tylko dokumentacja i konfiguracja, sprawdzony kontrolą w czystym klonie
 
 ## Stage
-Etap 11 (raport pisemny, M6, zwykle 2–3 sesje) - jeszcze nie rozpoczęty.
+Etap 11 (raport pisemny, M6, zwykle 2–3 sesje) - w toku.
+Etap 11 od: 2a44410
 
 Etap 10 (dokumentacja) zamknięty 27.11. M1 oddany, M2 i M3 domknięte, M4 (21.12) ma modele finalne, E5 i zestawienie wyników; eksperymenty E1–E7 policzone; aplikacja (M5) gotowa.
 
