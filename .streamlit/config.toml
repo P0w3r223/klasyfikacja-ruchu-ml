@@ -1,3 +1,7 @@
 [browser]
 # Pokaz działa bez internetu; bez wysyłania statystyk użycia.
 gatherUsageStats = false
+
+[server]
+# Bez pytania o e-mail przy pierwszym uruchomieniu (inaczej start bez konsoli kończy się kodem 255).
+showEmailPrompt = false

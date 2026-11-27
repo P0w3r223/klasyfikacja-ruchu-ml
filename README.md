@@ -71,7 +71,7 @@ $rel = "https://github.com/P0w3r223/klasyfikacja-ruchu-ml/releases/download"
 ```powershell
 foreach ($t in "uslugi3_plain", "voip_video_vpncamp", "www_video_tor") {
     foreach ($m in "knn", "tree", "rf") {
-        curl.exe -L --fail -o "models/${t}__$m.joblib" "$rel/models-v1/${t}__$m.joblib"
+        curl.exe -sSL --fail -o "models/${t}__$m.joblib" "$rel/models-v1/${t}__$m.joblib"
     }
 }
 ```
@@ -82,7 +82,7 @@ foreach ($t in "uslugi3_plain", "voip_video_vpncamp", "www_video_tor") {
 .venv\Scripts\python -m streamlit run app/streamlit_app.py
 ```
 
-Przeglądarka otworzy `http://localhost:8501`. Aplikację zatrzymujesz klawiszami Ctrl+C w konsoli. W panelu po lewej wybierasz zadanie, model i plik: jeden z `app/demo/` albo własny CSV w formacie Darknet.CSV (CICFlowMeter). Aplikacja:
+Przeglądarka otworzy `http://localhost:8501` (gdy się nie otworzy, wpisz ten adres ręcznie). Bez przeglądarki działanie sprawdza `curl.exe http://localhost:8501/_stcore/health` w drugim oknie: odpowiedź to `ok`. Aplikację zatrzymujesz klawiszami Ctrl+C w konsoli. W panelu po lewej wybierasz zadanie, model i plik: jeden z `app/demo/` albo własny CSV w formacie Darknet.CSV (CICFlowMeter). Aplikacja:
 - sprawdza kolumny wymagane przez `models/metadata.json` i podaje, których brakuje;
 - usuwa ruch tła tym samym filtrem co `src/preprocess.py` oraz wiersze z inf/NaN;
 - pokazuje klasę i pewność każdego przepływu, rozkład klas i najważniejsze cechy; gdy plik ma etykiety (druga kolumna `Label`), także macierz pomyłek i F1.
@@ -93,7 +93,7 @@ Przy innych wersjach bibliotek niż w `metadata.json` aplikacja zatrzymuje się 
 
 ```powershell
 foreach ($f in "flows.parquet", "features.json") {
-    curl.exe -L --fail --create-dirs -o "data/processed/$f" "$rel/data-processed-v1/$f"
+    curl.exe -sSL --fail --create-dirs -o "data/processed/$f" "$rel/data-processed-v1/$f"
 }
 .venv\Scripts\python src/check_models.py
 .venv\Scripts\python -m pytest -q
@@ -107,10 +107,10 @@ Odtwarza `flows.parquet`, eksperymenty E1–E5 i E7, test kampanii, potoki final
 
 Uruchamiaj z czystego drzewa i w podanej kolejności. Przebiegi zapisują w `run.json` commit i flagę `dirty`, która jest prawdą, gdy pliki śledzone poza `reports/results/` mają zmiany. Dlatego rysunki (krok 7, zmienia `reports/figures/`) idą na końcu.
 
-**1. Dane z surowego pliku** (kilka minut). Kontrola: po przebiegu `git status` nie pokazuje zmian w `reports/preprocess_report.md` (liczności po każdym kroku, na końcu 32 441 przepływów) ani w `reports/features.json`.
+**1. Dane z surowego pliku** (poniżej minuty). Kontrola: po przebiegu `git status` nie pokazuje zmian w `reports/preprocess_report.md` (liczności po każdym kroku, na końcu 32 441 przepływów) ani w `reports/features.json`.
 
 ```powershell
-curl.exe -L --fail --create-dirs -o data/raw/darknet2020_kaggle.zip "$rel/data-raw-v1/darknet2020_kaggle.zip"
+curl.exe -sSL --fail --create-dirs -o data/raw/darknet2020_kaggle.zip "$rel/data-raw-v1/darknet2020_kaggle.zip"
 Expand-Archive data/raw/darknet2020_kaggle.zip -DestinationPath data/raw -Force
 .venv\Scripts\python src/preprocess.py
 git status --short
@@ -123,9 +123,10 @@ Skrypt nadpisuje `data/processed/flows.parquet` i `features.json`. Żeby zachowa
 ```powershell
 .venv\Scripts\python src/train.py --experiment e1e2_voip_video_vpncamp
 git diff --stat reports/results/e1e2_voip_video_vpncamp
+git diff --exit-code reports/results/e1e2_voip_video_vpncamp/summary.csv
 ```
 
-Kontrola: `summary.csv` (F1 makro per model i podział) nie zmienia się. Zmieniają się tylko `run.json` (commit, data przebiegu), czasy w `folds.csv` i `predictions.parquet`, który nie jest w gicie. Wszystkie eksperymenty po kolei:
+Kontrola: `summary.csv` (F1 makro per model i podział) nie zmienia się, więc ostatnie polecenie nic nie wypisuje. Zmieniają się tylko czasy w `folds.csv` (`fit_s`, `search_s`, `predict_s`), `run.json` (commit, data przebiegu, a przy przebiegach zapisanych starszą wersją kodu także nowe pola `importance_models`, `dirty_excludes`, `changed_during_run`) i `predictions.parquet`, który nie jest w gicie. Wszystkie eksperymenty po kolei:
 
 ```powershell
 $names = .venv\Scripts\python -c "import sys; sys.path.insert(0, 'src'); from experiments import EXPERIMENTS; print(*EXPERIMENTS, sep=chr(10))"
@@ -151,7 +152,7 @@ Nazwy: `e1e2_*` (podział losowy i po sesjach), `e2_gap15_*` i `e2_ippair_*` (wr
 **5. E7 na USBVPN2022.** Gotowe przepływy z Release albo, zamiast nich, ich odtworzenie z archiwum Zenodo (`src/usbvpn.py build` pobiera 812 MB z kontrolą MD5).
 
 ```powershell
-curl.exe -L --fail --create-dirs -o data/external/usbvpn_flows.parquet "$rel/usbvpn-processed-v1/usbvpn_flows.parquet"
+curl.exe -sSL --fail --create-dirs -o data/external/usbvpn_flows.parquet "$rel/usbvpn-processed-v1/usbvpn_flows.parquet"
 .venv\Scripts\python src/e7.py rozklady
 .venv\Scripts\python src/e7.py ocena
 .venv\Scripts\python src/e7.py demo

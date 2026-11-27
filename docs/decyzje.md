@@ -573,6 +573,27 @@ Wynik: `app/streamlit_app.py` (sam interfejs) i `src/app_logic.py` (logika bez S
 
 **Kontrola w czystym klonie (27.11, zamyka etap 09).** Decyzja autora: kontrolę zrobiliśmy na PC, nie na laptopie. Świeży `git clone` z GitHuba na `aa56843` w katalogu tymczasowym, nowy venv (Python 3.13.2, sklearn 1.9.1, pandas 3.0.6, streamlit 1.65.0 z `requirements.txt`). Pobrane z Releases: `models-v1` (9 potoków) i `data-processed-v1` (tego potrzebuje `check_models.py`, nie sama aplikacja). `src/check_models.py`: 9 potoków, wyniki na sesjach odłożonych jak 18.11 (RF 0,821 / 0,945 / 0,726). `pytest -q` → 242 passed, 1 skipped (T2 potrzebuje lokalnych `predictions.parquet`). `streamlit run --server.headless true` odpowiada na `/_stcore/health` po ok. 1 s. Przejście `streamlit.testing.AppTest` przez 4 pliki demo × 3 zadania × 3 modele (36 kombinacji): bez wyjątków i bez komunikatów błędu. Czas jednej kombinacji z drzewem lub RF: 0,04–0,12 s. Z k-NN do 7,5 s, z czego większość to ważność permutacyjna na plikach E7 (najdłużej 3 usługi na `usbvpn2022_voip_video.csv`). Pierwsze uruchomienie aplikacji trwa 2,7 s. F1 na plikach Darknet zgadza się z `check_models.py`. Zostaje: przed pokazem uruchomić aplikację na laptopie (etap 13, próba generalna), bo laptop może liczyć k-NN wolniej.
 
+## 2026-11-27: Dokumentacja do odtworzenia wyników i pokazu (etap 10)
+
+**README dla osoby z zewnątrz** (`README.md`): polecenia w PowerShell 5.1, venv przez `py -3.13`, dalej `.venv\Scripts\python`. Dwie ścieżki:
+- **szybka:** potoki z `models-v1`, aplikacja, osobno kontrola modeli (`check_models.py` potrzebuje też `data-processed-v1`) i `pytest`;
+- **pełna:** dane z surowego zipa, E1–E4 (`train.py` w pętli po rejestrze), test kampanii, potoki finalne i E5, E7, opcjonalnie E6, a na końcu tabele, rysunki i pliki demo. Rysunki idą na koniec, bo `reports/figures/` nie jest wyłączony z flagi `dirty`. Każdy krok sprawdza się przez `git status` / `git diff` na plikach śledzonych.
+
+**Decyzje autora:**
+- pobieranie z Releases przez `curl.exe` z bezpośrednimi linkami, bez logowania, bo `gh release download` wymaga `gh auth login` także dla publicznego repo; `gh` zostaje w `docs/srodowisko.md` (tylko autor);
+- usunięte: `src/`, `app/`, `notebooks/`, `reports/.gitkeep` (katalogi mają pliki), `reports/raport_postepow.html` (nic do niego nie odsyłało) i wpis `.docx` w `.gitignore`; sam plik `.docx` przeniesiony poza repo, na Pulpit.
+
+**E6 w README jest opcjonalny:** PCAP-y ISCX VPN-nonVPN 2016 udostępnia tylko CIC przez formularz, więc ich nie rozpowszechniamy; bez nich zostają wyniki z `reports/results/07_e6/`.
+
+**Kontrola: subagent w świeżym klonie** (`44797f9`, katalog tymczasowy, PowerShell 5.1, bez `gh` i bez dostępu do katalogu roboczego) wykonał README dosłownie:
+- szybka ścieżka: 9 potoków (21,8 MB), `check_models.py` OK (RF 0,821 / 0,945 / 0,726, jak 18.11), `pytest` 242 passed i 1 skipped (T2);
+- pełna ścieżka, krok 1: `preprocess.py` w 2 s, liczności 141 530 → 63 218 → 35 517 → 32 441, `git status` pusty, a `flows.parquet` i `features.json` są bajtowo identyczne z `data-processed-v1`;
+- pełna ścieżka, krok 2: `e1e2_voip_video_vpncamp` w 41 s, `summary.csv` bez zmian (RF po sesjach 0,989), w `folds.csv` zmieniają się tylko czasy.
+
+**Jedyne wyjście poza README:** przy pierwszym uruchomieniu Streamlit pyta o e-mail, a bez konsoli kończy się kodem 255. Poprawka: `showEmailPrompt = false` w `.streamlit/config.toml` (przeglądarka nadal otwiera się sama). Sprawdzone tym samym poleceniem z pustym katalogiem domowym (bez `credentials.toml`) i zamkniętym stdin: `/_stcore/health` zwraca `ok`. Pozostałe uwagi subagenta poprawione w README: `curl.exe -sS` (bez paska postępu), czas kroku 1, kontrola `git diff --exit-code` na `summary.csv`, nowe pola w starszych `run.json`, sprawdzenie aplikacji przez `/_stcore/health`.
+
+Niesprawdzone w tym etapie: reszta pełnej ścieżki (wszystkie eksperymenty, `finalize.py`, E7, rysunki), zgodnie z GOTOWE GDY.
+
 ## Do sprawdzenia w eksperymentach
 
 - ~~`FWD Init Win Bytes`, `Bwd Init Win Bytes`: sprawdzić ich ważność w E4.~~ Sprawdzone 23.10 (wpis E4): po usunięciu `Idle *` grupa TCP i protokół staje się najważniejsza w VoIP vs Video, a po usunięciu `Init Win Bytes` i `Fwd Seg Size Min` jej wkład spada do 0,03–0,06.
