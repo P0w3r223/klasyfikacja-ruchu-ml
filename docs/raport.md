@@ -36,7 +36,7 @@ Operator sieci musi wiedzieć, jaki ruch przenosi, aby planować przepustowość
 
 Klasyczne metody rozpoznawania ruchu przestają działać. Numery portów nie wskazują już usługi, a szyfrowanie (TLS, QUIC, VPN) uniemożliwia analizę treści pakietów (DPI). Zostaje to, co widać z zewnątrz: rozmiary pakietów, odstępy między nimi, kierunek i czas trwania przepływu.
 
-Literatura podaje dla takich zadań dokładności powyżej 95%. Nowsze prace pokazują jednak, że część tych wyników zawyżają błędy w przygotowaniu danych i sposób podziału na trening i test ([Wickramasinghe i in., 2025](https://arxiv.org/abs/2503.20093); [Arp i in., 2022](https://www.usenix.org/system/files/sec22-arp.pdf)). Projekt łączy więc zbudowanie klasyfikatora z krytyczną oceną, na ile jego wynik jest wiarygodny.
+Literatura podaje dla takich zadań wyniki powyżej 0,95, np. dokładność 0,984 dla FlowPic w ruchu VPN ([Shapira, Shavitt, 2021](https://doi.org/10.1109/TNSM.2021.3071441)) i F1 makro 0,970 dla ET-BERT na ISCX-VPN przy podziale po pakietach ([Zhao i in., 2025](https://arxiv.org/abs/2507.16438)). Nowsze prace pokazują jednak, że część tych wyników zawyżają błędy w przygotowaniu danych i sposób podziału na trening i test ([Wickramasinghe i in., 2025](https://arxiv.org/abs/2503.20093); [Arp i in., 2022](https://www.usenix.org/system/files/sec22-arp.pdf)). Projekt łączy więc zbudowanie klasyfikatora z krytyczną oceną, na ile jego wynik jest wiarygodny.
 
 ### 1.2. Cel i zakres
 
@@ -143,7 +143,7 @@ Efekt kampanii (punkt 2.2) sprawdziłem już w analizie danych, przed modelowani
 
 ### 3.2. Grupy cech i skróty
 
-62 cechy dzieliłem na grupy: czasowe (`Flow Duration` i odstępy między pakietami, 15 cech), tempo (B/s i pakiety/s, 5 cech), rozmiarowe (22 cechy), TCP i protokół oraz `Idle *` (4 cechy). Ta ostatnia grupa okazała się przeciekiem, więc w kodzie nazywa się `przeciek_czasu`, a nie „czasowe”.
+62 cechy dzieliłem na grupy: czasowe (`Flow Duration` i odstępy między pakietami, 15 cech), tempo (B/s i pakiety/s, 5 cech), rozmiarowe (22 cechy), liczności pakietów (6 cech), TCP i protokół (flagi i okno TCP, 10 cech) oraz `Idle *` (4 cechy). Razem 15 + 5 + 22 + 6 + 10 + 4 = 62. Ta ostatnia grupa okazała się przeciekiem, więc w kodzie nazywa się `przeciek_czasu`, a nie „czasowe”.
 
 **`Idle *` niesie datę nagrania.** W 51% przepływów (16 557 z 32 441) `Idle Max` to bezwzględny czas przepływu w mikrosekundach od 1970 r. To błąd CICFlowMeter w liczeniu `Active` i `Idle` ([Engelen i in., 2021](https://doi.org/10.1109/SPW53761.2021.00009)). Każdą grupę usługa × tunel nagrano w inne dni, więc model może rozpoznać klasę po dacie.
 
@@ -212,7 +212,7 @@ W zadaniu 3 usług na USBVPN2022 F1 makro RF (0,108) jest niższe niż poziom zg
 
 ![Rys. 4.1. F1 makro RF od podziału losowego do innego zbioru](../reports/figures/slajdy/S1_os_opowiesci.png)
 
-*Rys. 4.1. Wynik RF od podziału losowego do innego zbioru (`reports/figures/slajdy/S1_os_opowiesci.png`)*
+*Rys. 4.1. Wynik RF od podziału losowego do innego zbioru*
 
 ### 4.2. Skróty i P1: które cechy odróżniają usługi (E4)
 
@@ -237,11 +237,11 @@ Bez skrótów różnice między modelami zacierają się do rzędu odchylenia mi
 
 ![Rys. 4.2. F1 makro dla zestawów cech](../reports/figures/13_e4_zestawy_cech.png)
 
-*Rys. 4.2. F1 makro dla zestawów cech (`13_e4_zestawy_cech.png`)*
+*Rys. 4.2. F1 makro dla zestawów cech*
 
 ![Rys. 4.3. Ważność permutacyjna grup cech](../reports/figures/14_e4_waznosc_grup.png)
 
-*Rys. 4.3. Ważność permutacyjna grup cech (`14_e4_waznosc_grup.png`)*
+*Rys. 4.3. Ważność permutacyjna grup cech*
 
 ### 4.3. P2: o ile podział losowy zawyża wynik (E1, E2)
 
@@ -253,7 +253,7 @@ Wynik po sesjach mało zależy od definicji sesji. Bez skrótów próg 15 min zm
 
 ![Rys. 4.4. Zawyżenie E1−E2](../reports/figures/09_zawyzenie_e1_e2.png)
 
-*Rys. 4.4. Zawyżenie E1−E2 dla modeli i zadań (`09_zawyzenie_e1_e2.png`)*
+*Rys. 4.4. Zawyżenie E1−E2 dla modeli i zadań*
 
 ### 4.4. Efekt kampanii
 
@@ -275,7 +275,7 @@ Niski wynik zwykły → zwykły na rys. 4.5 (RF bez skrótów 0,791 ± 0,236) da
 
 ![Rys. 4.5. E3: warianty trening i test](../reports/figures/12_e3_warianty.png)
 
-*Rys. 4.5. E3: cztery warianty trening → test dla trzech zestawów cech (`12_e3_warianty.png`)*
+*Rys. 4.5. E3: cztery warianty trening → test dla trzech zestawów cech*
 
 ### 4.6. E5: Audio przez model 3 usług
 
@@ -283,17 +283,17 @@ Model 3 usług uznaje Audio głównie za Video: RF w 70,7% przepływów w Tor-no
 
 ![Rys. 4.6. Przewidziane klasy dla Audio](../reports/figures/16_e5_audio.png)
 
-*Rys. 4.6. Przewidziane klasy dla przepływów Audio (`16_e5_audio.png`)*
+*Rys. 4.6. Przewidziane klasy dla przepływów Audio*
 
 ### 4.7. P4: ile pierwszych pakietów wystarczy (E6)
 
-Dla wszystkich przepływów (5 foldów) RF przy 5 pierwszych pakietach ma 0,975 ± 0,010, a przy pełnym przepływie 0,957 ± 0,038. Różnica parami to +0,019 ± 0,032. Dla przepływów z co najmniej 20 pakietami (3 foldy) różnica przy N = 5 wynosi −0,001 ± 0,003.
+Dla wszystkich przepływów (5 foldów) RF przy 5 pierwszych pakietach ma 0,975 ± 0,010, a przy pełnym przepływie 0,957 ± 0,038. Różnica parami to +0,019 ± 0,032. Dla przepływów z co najmniej 20 pakietami (3 foldy) różnica przy N = 5 wynosi −0,001 ± 0,003. Przewagę N = 5 wśród wszystkich przepływów daje jeden z 5 foldów: RF ma w nim 0,964 przy N = 5 i 0,893 przy pełnym przepływie, a F1 klasy VoIP rośnie z 0,81 do 0,93. W pozostałych foldach różnica wynosi od −0,007 do +0,029, a przy N ≥ 10 w żadnym foldzie nie przekracza 0,006. Mediana długości przepływu to 6 pakietów, więc N = 5 zmienia cechy tylko w części przepływów (Video 53%, VoIP 63%). Nie sprawdzałem, dlaczego w tym foldzie krótszy opis przepływów VoIP działa lepiej.
 
 **Odpowiedź na P4:** przy 5 pierwszych pakietach nie wykryłem różnicy względem pełnego przepływu w zadaniu VoIP vs Video. To brak wykrytej różnicy przy 3–5 foldach, nie dowód równoważności. Hipoteza z M1 zakładała kilkanaście–kilkadziesiąt pakietów.
 
 ![Rys. 4.7. F1 makro od liczby pierwszych pakietów](../reports/figures/15_e6_pierwsze_pakiety.png)
 
-*Rys. 4.7. F1 makro od liczby pierwszych pakietów (`15_e6_pierwsze_pakiety.png`)*
+*Rys. 4.7. F1 makro od liczby pierwszych pakietów*
 
 ### 4.8. E7: modele na innym zbiorze (USBVPN2022)
 
@@ -317,7 +317,7 @@ Predykcja prawie nie zależy od prawdziwej usługi. RF w WWW vs Video oznacza ja
 
 ![Rys. 4.8. CIC-Darknet2020 a USBVPN2022](../reports/figures/17_e7_usbvpn.png)
 
-*Rys. 4.8. Walidacja na CIC-Darknet2020 a test na USBVPN2022 (`17_e7_usbvpn.png`)*
+*Rys. 4.8. Walidacja na CIC-Darknet2020 a test na USBVPN2022*
 
 ## 5. Dyskusja
 
@@ -331,7 +331,7 @@ To, co nazywam efektem kampanii, [Arp i in. (2022)](https://www.usenix.org/syste
 
 ### 5.2. Podział danych
 
-Literatura opisuje duże zawyżenie przy podziale losowym. [Jerabek i in. (2025)](https://arxiv.org/abs/2506.08655) podają na CIC-DoHBrw spadek z 98,66 do 79,61 przy podziale rozłącznym. [Zhao i in. (2025)](https://arxiv.org/abs/2507.16438) pokazują na ISCX-VPN spadek F1 makro ET-BERT z 97,0 do 69,7 przy przejściu z podziału po pakietach na podział po przepływach.
+Literatura opisuje duże zawyżenie przy podziale losowym. [Jerabek i in. (2025)](https://arxiv.org/abs/2506.08655) podają na CIC-DoHBrw spadek z 0,987 do 0,796 przy podziale rozłącznym. [Zhao i in. (2025)](https://arxiv.org/abs/2507.16438) pokazują na ISCX-VPN spadek F1 makro ET-BERT z 0,970 do 0,697 przy przejściu z podziału po pakietach na podział po przepływach.
 
 W tym projekcie zawyżenie wewnątrz kampanii jest dużo mniejsze (do 0,032). Widzę dwa możliwe wyjaśnienia, których osobno nie testowałem. Klasy WWW i Video mają tysiące sesji, więc podział losowy rzadko daje modelowi nową informację. Do tego skróty działają tak samo przy obu podziałach, bo data i system nagrywający są wspólne dla klasy także między sesjami. Podział po sesjach jest więc konieczny, ale nie wystarcza: nie chroni przed cechami, które opisują całe nagranie.
 
@@ -345,7 +345,7 @@ Najbliższą pracą na tym samym zbiorze jest [Rust-Nguyen i Stamp (2022)](https
 
 ### 5.4. VPN
 
-Literatura podaje sprzeczne kierunki. Draper-Gil i in. mają gorszą precyzję w VPN (0,84 wobec 0,89). FlowPic ([Shapira, Shavitt, 2021](https://doi.org/10.1109/TNSM.2021.3071441)) ma lepszy wynik w VPN (98,4 wobec 85,0) i dobre przeniesienie modelu z ruchu zwykłego na VPN (VoIP 99,4, Video 98,8). Wynik projektu po usunięciu przecieku jest bliżej FlowPic: przeniesienie działa.
+Literatura podaje sprzeczne kierunki. Draper-Gil i in. mają gorszą precyzję w VPN (0,84 wobec 0,89). FlowPic ([Shapira, Shavitt, 2021](https://doi.org/10.1109/TNSM.2021.3071441)) ma lepszy wynik w VPN (0,984 wobec 0,850) i dobre przeniesienie modelu z ruchu zwykłego na VPN (VoIP 0,994, Video 0,988). Wynik projektu po usunięciu przecieku jest bliżej FlowPic: przeniesienie działa.
 
 [Razooqi i Pekár (2026)](https://arxiv.org/abs/2608.30000) wyjaśniają, skąd ta sprzeczność: w ISCX ruch VPN i zwykły nagrano w osobnych sesjach, więc żaden z tych wyników nie izoluje samego tunelu. Projekt pokazuje jeszcze jedno źródło błędu. Bez kontroli `Idle *` E3 dałby fałszywą odpowiedź „VPN uniemożliwia przeniesienie modelu” (RF 0,486).
 
@@ -358,7 +358,7 @@ Na wszystkich cechach ranking to RF > drzewo > k-NN w każdym zadaniu. Bez skró
 Wyniki dotyczą jednego zbioru, w którym klasa, kampania i dzień nagrania są ze sobą powiązane. Poniższe ograniczenia zawężają, do czego wnioski się stosują.
 
 - **Klasy powiązane z kampaniami.** Browsing jest tylko w Tor-nonTor, VoIP tylko w VPN-nonVPN. Każda grupa usługa × tunel to inne dni nagrań, więc różnica klas jest zawsze także różnicą sesji i dnia. Zadania wewnątrz kampanii ograniczają ten problem, ale go nie usuwają.
-- **Klasy węższe, niż sugerują nazwy.** VoIP to tylko VoIPBuster (2 pliki źródłowe na tunel). Video obejmuje także rozmowy wideo (Facebook, Hangouts, Skype) obok Netflix, YouTube i Vimeo. Audio to głównie rozmowy głosowe. Wynik „VoIP vs Video” nie mówi więc nic o innych aplikacjach VoIP.
+- **Klasy węższe, niż sugerują nazwy.** VoIP to tylko VoIPBuster z 4 nagrań (2 pliki PCAP bez VPN i 2 przez VPN), więc 74 sesje VoIP nie są od siebie niezależne. Video obejmuje także rozmowy wideo (Facebook, Hangouts, Skype) obok Netflix, YouTube i Vimeo. Audio to głównie rozmowy głosowe. Wynik „VoIP vs Video” nie mówi więc nic o innych aplikacjach VoIP.
 - **Mało sesji VoIP.** Zadanie 3 usług i E3 liczę na 3 foldach, bo jedna rozmowa ma ok. 30% przepływów VoIP w ruchu zwykłym. Rozrzut między foldami jest duży (RF bez skrótów w 3 usługach ± 0,095), a foldy nie są niezależne, więc nie liczę testów istotności.
 - **E3 mierzy ruch wewnątrz tunelu.** Przepływy VPN w zbiorze to ruch po dekapsulacji (adres interfejsu 10.8.x, prawdziwe adresy docelowe), nie zaszyfrowany tunel. Sesje VPN i zwykłe to osobne nagrania. Pytanie o sam tunel wymaga zbioru z tymi samymi przepływami przed tunelem i po nim, jak u Razooqi i Pekára (2026).
 - **E6 to jedno zadanie.** Zbadałem tylko VoIP vs Video, na tych samych nagraniach co CIC-Darknet2020. Wyniki populacji „wszystkie przepływy” (5 foldów) i „przepływy z co najmniej 20 pakietami” (3 foldy) nie są ze sobą porównywalne. Brak wykrytej różnicy nie dowodzi równoważności.
