@@ -1,42 +1,40 @@
 # STATUS - klasyfikacja-ruchu-ml
 
-Updated: 2026-11-27 · Branch: main · Last gate: standard @ 25554f2 - PASS with notes (etap 09); etap 10 to tylko dokumentacja i konfiguracja, sprawdzony kontrolą w czystym klonie
+Updated: 2026-11-27 · Branch: main · Last gate: standard @ 25554f2 - PASS with notes (etap 09); etapy 10–11 to dokumentacja i raport, bez zmian kodu
 
 ## Stage
-Etap 11 (raport pisemny, M6, zwykle 2–3 sesje) - w toku.
+Etap 11 (raport pisemny, M6, zwykle 2–3 sesje) - w toku: pierwsza wersja raportu gotowa, przed recenzją.
 Etap 11 od: 2a44410
 
-Etap 10 (dokumentacja) zamknięty 27.11. M1 oddany, M2 i M3 domknięte, M4 (21.12) ma modele finalne, E5 i zestawienie wyników; eksperymenty E1–E7 policzone; aplikacja (M5) gotowa.
+M1 oddany, M2 i M3 domknięte, M4 (21.12) ma modele finalne, E5 i zestawienie wyników; eksperymenty E1–E7 policzone; aplikacja (M5) gotowa; README do odtworzenia (etap 10).
 
 ## Done (with evidence)
-- Etapy 00–08 (E1–E7, modele w Release models-v1, zestawienie wyników `reports/wyniki.md`) - do e8338df
-- Etap 09: aplikacja Streamlit i pliki demo, kontrola w świeżym klonie (36 kombinacji bez błędów) - 25554f2, 8630554, 35bbb18
-- Etap 10: `README.md` dla osoby z zewnątrz (PowerShell, `curl.exe` bez logowania, szybka i pełna ścieżka), `docs/srodowisko.md` tylko dla autora, porządek w repo (4 `.gitkeep`, `raport_postepow.html`, wpis `.docx` w `.gitignore`) - 44797f9
-- Kontrola etapu 10: subagent w świeżym klonie wykonał README dosłownie. Szybka ścieżka OK (`check_models.py` 9 potoków, `pytest` 242 passed, 1 skipped), `preprocess.py` daje 32 441 przepływów i pliki bajtowo identyczne z `data-processed-v1`, `e1e2_voip_video_vpncamp` bez zmian w `summary.csv` - wpis w decyzje.md, 1948c97
-- Poprawka po kontroli: `showEmailPrompt = false` w `.streamlit/config.toml` (start bez `credentials.toml` → health `ok`) - 1948c97
-- `.venv/Scripts/python -m pytest -q` w repo roboczym → 243 passed (przed 44797f9)
+- Etapy 00–10 (dane, E1–E7, modele `models-v1`, `reports/wyniki.md`, aplikacja Streamlit, README) - do 1948c97
+- Etap 11, sesja 1: raport w Claude Docs (https://claude.ai/artifact/5jb91L7mm6JtKQutK3Xkd1): strona tytułowa według zaleceń edytorskich PWr (WPPT), streszczenie PL/EN, rozdziały 1–8, 17 pozycji literatury, 8 rysunków z `reports/figures` - eksport `docs/raport.md` (ok. 5,4 tys. słów), 477480b
+- Ustalenia autora na start etapu 11: Claude Docs, ok. 12–15 stron, cytowania jak w M1 (Autor i in., rok + numerowana lista), układ według domyślnego szablonu PWr - wpis w tej sesji, jeszcze nie w decyzje.md
 
 ## In progress (uncommitted)
-- brak (po tym handoffie: `docs/STATUS.md`, `.claude/sessions/2026-11-27.md`)
+- `docs/STATUS.md`, `.claude/sessions/2026-11-27.md` (ten handoff)
 
 ## Next step
-Etap 11 według docs/prompty/11_raport.md · Scope: raport (narzędzie do wyboru autora: Claude Docs jak M1 albo Word) i eksport do docs/ · Done when: /recenzja z perspektywy prowadzącego ≥ 7/10, poprawki Top 5 (liczby, źródła, metodyka) wprowadzone, reszta zaakceptowana lub odrzucona przez autora. Na starcie: `git pull`, linia `Etap 11 od: <sha>` w sekcji Stage, pytanie o wymagania prowadzącego (format, objętość, styl cytowania).
+`/recenzja docs/raport.md` z perspektywy prowadzącego + raport zmian na poniedziałek · Scope: poprawki w dokumencie Claude Docs (tekst już napisany zmieniaj jako sugestie), ponowny eksport do `docs/raport.md`; raport zmian od ostatniego raportu postępów (1f1f8bd, 09.11.2026) · Done when: ocena ogólna ≥ 7/10, poprawki Top 5 (liczby, źródła, metodyka) wprowadzone, reszta zaakceptowana lub odrzucona przez autora; raport zmian gotowy do pokazania prowadzącemu
 
 ## Open decisions
-- Narzędzie raportu: Claude Docs (jak `docs/wstep_M1.md`) albo Word - decyzja autora na starcie etapu 11
+- Redakcja `redakcja-pl`: przed recenzją czy po niej (zalecane: po poprawkach z recenzji, żeby nie redagować tekstu dwa razy)
+- Forma raportu zmian na poniedziałek: dokument Claude Docs albo HTML jak `raport_postepow.html` (usunięty z repo w 44797f9)
+- Forma oddania raportu: eksport do Worda/PDF ze stroną tytułową PWr; oficjalnego wzoru WIT nie znaleziono
 
 ## Blockers
 - brak
 
 ## To verify
-- Laptop: aplikacja nie była jeszcze uruchamiana na laptopie (k-NN może liczyć wolniej) - etap 13 (próba generalna)
-- README, pełna ścieżka od kroku 2 w górę (wszystkie eksperymenty, `finalize.py` z SHA-256 jak w models-v1, E7, rysunki, `demo_files.py`) nie była wykonana w czystym klonie; opis oparty na decyzje.md
-- E7 policzony starą definicją `Fwd Act Data Pkts` (+1 przy ładunku w 1. pakiecie); w raporcie nie mieszać z definicją z E6
-- Raport, P4: „brak wykrytej różnicy przy 3–5 foldach”, nie równoważność; liczb populacji `wszystkie` i `min20` nie zestawiać ze sobą
-- Raport: VoIP w Darknet to tylko VoIPBuster (rozmowy głosowe = Audio-Streaming, wideo = Video) - opisać przy E3 i E5
-- Raport: VoIP USBVPN2022 to 62 przepływy z jednego spotkania; wynik tej klasy z licznością i bez wniosków ogólnych
-- T2 w wyniki_tabele.md wymaga lokalnych predictions.parquet: pełne odtworzenie `make_figures_08.py` tylko na PC
+- Raport, strona tytułowa: imię i nazwisko prowadzącego (pole „do uzupełnienia”)
+- Raport, literatura: inicjały autorów poz. 4 (Jerabek i in.), 8 (Naas, Fesl), 13 (Wang i in.)
+- Raport, 6. Ograniczenia: zdanie „nie liczę testów istotności” i tytuł pracy Engelena i in. wpisane bez sprawdzenia w źródle
+- Spis treści: Claude Docs go nie tworzy, dodać przy eksporcie do Worda/PDF
+- Laptop: aplikacja nie była uruchamiana na laptopie - etap 13
+- E7 policzony starą definicją `Fwd Act Data Pkts`; w raporcie opisane w ograniczeniach
 - SHA-256 Darknet.CSV vs UNB: formularz CICDarknet2020 powinien działać; autor podaje ścieżkę pliku
 
 ## Plan
-Full plan: docs/plan_projektu.md · Etapy: docs/prompty/README.md · Decyzje: docs/decyzje.md · Wyniki: reports/wyniki.md · Odtworzenie: README.md
+Full plan: docs/plan_projektu.md · Etapy: docs/prompty/README.md · Decyzje: docs/decyzje.md · Wyniki: reports/wyniki.md · Raport: docs/raport.md
