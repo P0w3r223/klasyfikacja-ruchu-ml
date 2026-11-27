@@ -594,6 +594,39 @@ Wynik: `app/streamlit_app.py` (sam interfejs) i `src/app_logic.py` (logika bez S
 
 Niesprawdzone w tym etapie: reszta pełnej ścieżki (wszystkie eksperymenty, `finalize.py`, E7, rysunki), zgodnie z GOTOWE GDY.
 
+## 2026-11-27: Raport pisemny, pierwsza wersja i recenzja (etap 11)
+
+**Decyzje autora na start etapu:**
+- raport piszemy w Claude Docs (https://claude.ai/artifact/5jb91L7mm6JtKQutK3Xkd1), a eksport trafia do `docs/raport.md` z linkami do rysunków w `reports/figures/`;
+- objętość ok. 12–15 stron, cytowania jak we wstępie M1 (Autor i in., rok, plus numerowana lista literatury);
+- układ według zaleceń edytorskich PWr (WPPT), bo oficjalnego wzoru wydziału nie znaleźliśmy; spis treści dodajemy przy eksporcie do Worda lub PDF.
+
+**Recenzja (`/recenzja`, agent `critic`, z perspektywy prowadzącego): 7/10.** Recenzent sprawdził ok. 40 liczb z T1–T7 i z tego dziennika, wszystkie się zgadzały. Top 5 problemów dotyczyło interpretacji i redakcji, nie liczb:
+1. miejsca „do uzupełnienia” i zdanie, które przypisywało prowadzącemu akceptację wariantu A i filtra tła (21.10 zaakceptował tylko dwa zadania wewnątrz kampanii i E3 w wersji dwuklasowej);
+2. P2 i P3 rozstrzygane na zestawie bez `Idle *`, choć za wiarygodny raport uznaje zestaw bez skrótów;
+3. mało opisu samego ruchu;
+4. naciągane werdykty hipotez P1, P2 i P4;
+5. pominięte alternatywne wyjaśnienia (skład aplikacji w klasie Video, F1 0,108 poniżej Dummy w E7).
+
+**Decyzja autora: Top 5 bez nowych przebiegów.** Wszystkie 31 sugestii przyjęte. Liczby pochodzą z T1–T7, z tego dziennika i z `reports/results/e3_bez_skrotow_*/folds.csv`. Zmiany:
+- rozdz. 3: E1 policzony tylko na wszystkich cechach i bez `Idle *`, więc P2 rozstrzygamy na zestawie bez `Idle *`, a P3 podajemy w obu wersjach;
+- 4.5: E3 bez skrótów (+0,050 daje jeden fold z +0,156). Słaby fold zwykły → zwykły to fold z największą rozmową VoIP: 62 z 68 przepływów VoIP w teście, F1 VoIP 0,09;
+- tabela 7.1: werdykty P1–P4; P1 i P2 „częściowo”, P3 „nie potwierdzona”, P4 „potwierdzona z zapasem”;
+- rys. 2.1 (`03_kluczowe_cechy.png`) z opisem profilu klas, tabela 4.3 z profilem ruchu Darknet a USBVPN2022, czułości per klasa w E7;
+- inicjały autorów w literaturze sprawdzone na arXiv i Zenodo. arXiv:2608.30000 istnieje.
+
+**Celowo pominięte:** macierze pomyłek. `11_macierze_rf.png` pochodzi z E2 na wszystkich cechach (z `Idle *`), więc nie pasuje do zestawu bez skrótów. Zamiast nich w tekście są czułości per klasa. Rys. 4.1 (slajd S1) zostaje, choć recenzent pisze, że powiela tab. 4.1.
+
+**Zostaje:** prowadzący na stronie tytułowej, spis treści przy eksporcie i drobne punkty recenzji:
+- cytowanie „powyżej 95%” w 1.1;
+- skala w procentach a 0–1;
+- suma liczności grup cech w 3.2;
+- wyjaśnienie, dlaczego N = 5 wypada lepiej niż pełny przepływ w E6;
+- 4 nagrania VoIP w ograniczeniach;
+- ścieżki plików w podpisach rysunków.
+
+Potem druga recenzja na zmienionych częściach.
+
 ## Do sprawdzenia w eksperymentach
 
 - ~~`FWD Init Win Bytes`, `Bwd Init Win Bytes`: sprawdzić ich ważność w E4.~~ Sprawdzone 23.10 (wpis E4): po usunięciu `Idle *` grupa TCP i protokół staje się najważniejsza w VoIP vs Video, a po usunięciu `Init Win Bytes` i `Fwd Seg Size Min` jej wkład spada do 0,03–0,06.
